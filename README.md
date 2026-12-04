@@ -6,7 +6,8 @@
 ![Python](https://img.shields.io/badge/python-3.11+-blue)
 ![FastAPI](https://img.shields.io/badge/backend-FastAPI-009688)
 ![React](https://img.shields.io/badge/frontend-React-61DAFB)
-![Detection](https://img.shields.io/badge/detection-Faster%20R--CNN%20%2B%20OpenCV-purple)
+![YOLO](https://img.shields.io/badge/detection-YOLO11-purple)
+![SVM](https://img.shields.io/badge/recognition-HOG%20%2B%20SVM-green)
 ![License](https://img.shields.io/badge/license-TBD-lightgrey)
 
 ---
@@ -43,8 +44,6 @@ Développer une application capable de :
 
 Nous construisons un **véritable produit logiciel**, utilisable par une entreprise, et non un simple notebook de Computer Vision.
 
-> **Choix de conception :** ce projet n'utilise **pas YOLO**. La détection repose sur une **baseline OpenCV classique** (référence de comparaison) et un **détecteur deep learning Faster R-CNN** (torchvision) entraîné sur notre dataset.
-
 **Chaîne complète :**
 
 ```
@@ -59,8 +58,7 @@ Dataset → Data Engineering → Deep Learning → Computer Vision Pipeline → 
 |---|---|
 | **Données d'abord** | On ne lance **aucun** entraînement avant d'avoir compris et documenté le dataset. |
 | **IA indépendante du backend** | Le moteur IA (`src/pipeline`) ne contient **aucune** requête base de données ni logique frontend. FastAPI appelle le pipeline, jamais l'inverse. |
-| **Détecteur interchangeable** | Tout détecteur respecte l'interface `Detector.detect(image) -> list[Plate]`. On peut passer d'OpenCV à Faster R-CNN (ou un autre modèle) sans modifier le reste du pipeline. |
-| **Baseline avant deep learning** | On construit d'abord une baseline classique : elle mesure concrètement ce que le deep learning apporte. |
+| **Chaque outil à sa place** | YOLO (deep learning) localise la plaque ; OpenCV segmente les caractères ; le SVM (machine learning classique) les classifie. Chaque étape est testée et évaluée séparément. |
 | **Monolithe modulaire** | Un seul dépôt, des modules clairement séparés. Pas de microservices au départ. |
 | **Ordre du développement** | On ne commence **pas** React avant d'avoir un moteur IA fonctionnel. |
 | **Honnêteté du système** | Le système retourne `low_confidence` ou `not_recognized` plutôt que d'inventer un numéro de plaque. |
@@ -75,7 +73,7 @@ Dataset → Data Engineering → Deep Learning → Computer Vision Pipeline → 
 ```mermaid
 flowchart TD
     A[PHASE 1 — Dataset Engineering<br/>Collection • Exploration • Cleaning • Annotation] --> B[PHASE 2 — Data Preparation<br/>Labeling • Augmentation • Train/Val/Test]
-    B --> C[PHASE 3 — AI Model Development<br/>Baseline OpenCV • Faster R-CNN • OCR • Évaluation]
+    B --> C[PHASE 3 — AI Model Development<br/>YOLO detection • Segmentation + SVM • Évaluation]
     C --> D[PHASE 4 — Computer Vision Pipeline<br/>Detect → Crop → Rectify → Recognize → Validate]
     D --> E[PHASE 5 — Backend<br/>FastAPI • Auth • Jobs]
     E --> F[PHASE 6 — Frontend<br/>React • Dashboard • Upload • Analytics]
@@ -92,7 +90,7 @@ flowchart LR
     N --> API[FastAPI REST API<br/>Auth • Validation • Routing]
     API --> DS[Detection Service<br/>images]
     API --> JS[Job Service<br/>vidéos]
-    DS --> P[ALPR Pipeline<br/>Faster R-CNN + OpenCV + OCR]
+    DS --> P[ALPR Pipeline<br/>YOLO + OpenCV + SVM]
     JS --> W[Celery Worker] --> P
     JS <--> R[(Redis)]
     API --> DB[(PostgreSQL)]
@@ -102,26 +100,17 @@ flowchart LR
 ### Pipeline de vision par ordinateur
 
 ```
-Image d'entrée  →  Detector (Faster R-CNN | OpenCV classique)  →  Plate Extractor (crop)
-                →  Rectification    →  OCR Recognizer
+Image d'entrée  →  Detector (YOLO)  →  Plate Extractor (OpenCV crop)
+                →  Rectification    →  Segmentation des caractères (OpenCV)
+                →  Features HOG     →  Classifieur SVM (un caractère à la fois)
                 →  Validator (format + confiance)  →  Résultat structuré
-```
-
-### Détecteurs disponibles
-
-```mermaid
-flowchart LR
-    I[Image] --> D{Detector<br/>interface commune}
-    D --> C[ClassicalDetector<br/>OpenCV : Canny + contours + ratio]
-    D --> F[FasterRCNNDetector<br/>torchvision MobileNetV3]
-    C --> O[list of Plate]
-    F --> O
 ```
 
 Le pipeline doit gérer explicitement :
 
 - aucune plaque détectée ;
-- OCR incertain (confiance faible) ;
+- segmentation incohérente (nombre de caractères inattendu) ;
+- reconnaissance incertaine (confiance faible du SVM) ;
 - plusieurs plaques dans la même image ;
 - plaque floue, de nuit, partiellement masquée.
 
@@ -135,7 +124,7 @@ M-ALPR/
 ├── data/                       # Données (non versionnées dans Git → voir DVC / .gitignore)
 │   ├── raw/                    # Données brutes, jamais modifiées
 │   ├── processed/              # Données nettoyées
-│   ├── annotated/              # Annotations (format COCO JSON)
+│   ├── annotated/              # Annotations (format YOLO)
 │   └── splits/                 # train / val / test
 │
 ├── notebooks/                  # Exploration et expérimentations
@@ -145,17 +134,16 @@ M-ALPR/
 │   └── 04_ocr_experiments.ipynb
 │
 ├── ml/                         # Recherche & entraînement (partie scientifique)
-│   ├── detection/              # classical.py (baseline OpenCV), dataset.py,
-│   │                           # train_frcnn.py, evaluate.py, predict.py
-│   ├── recognition/            # dataset.py, model.py, train.py, decoder.py, evaluate.py
+│   ├── detection/              # dataset.yaml, train.py, evaluate.py, predict.py
+│   ├── recognition/            # segmentation.py, features.py (HOG), dataset.py,
+│   │                           # train_svm.py, evaluate.py
 │   ├── preprocessing/          # enhancement.py, rectification.py
 │   └── experiments/mlflow/     # Suivi d'expériences
 │
 ├── src/                        # Moteur d'inférence (indépendant du backend)
 │   ├── core/                   # config.py, logging.py
-│   ├── pipeline/               # detector.py (interface Detector),
-│   │                           # classical_detector.py, frcnn_detector.py,
-│   │                           # plate_extractor.py, recognizer.py,
+│   ├── pipeline/               # detector.py (YOLO), plate_extractor.py,
+│   │                           # char_segmenter.py, svm_recognizer.py,
 │   │                           # validator.py, alpr_pipeline.py
 │   └── storage/                # file_manager.py
 │
@@ -175,7 +163,7 @@ M-ALPR/
 │
 ├── infrastructure/             # docker/, nginx/, monitoring/
 ├── tests/                      # test_pipeline.py, test_detection.py, test_recognition.py
-├── models/                     # Modèles entraînés (detection/, recognition/)
+├── models/                     # Modèles entraînés (detection/ : poids YOLO, recognition/ : SVM .joblib)
 ├── configs/
 ├── docker-compose.yml
 ├── requirements.txt
@@ -198,7 +186,7 @@ M-ALPR/
 
 ### Phase 1 — Dataset Engineering ⚠️ *première phase à réaliser*
 
-> **Ne commencez surtout pas par entraîner un modèle.** Commencez par comprendre les données.
+> **Ne commencez surtout pas par entraîner YOLO.** Commencez par comprendre les données.
 
 **Étape 1 — Exploration.** À analyser :
 
@@ -210,19 +198,13 @@ M-ALPR/
 - plaques partiellement cachées ;
 - qualité et lisibilité des caractères.
 
-**Étape 2 — Annotation.** Si le dataset ne contient que des photos de véhicules, il faut annoter la position des plaques. Outil recommandé : **CVAT** (export **COCO JSON**).
+**Étape 2 — Annotation.** Si le dataset ne contient que des photos de véhicules, il faut annoter la position des plaques. Outil recommandé : **CVAT**.
 
-Format COCO (boîtes en pixels, `[x, y, largeur, hauteur]`) :
+Format YOLO (valeurs normalisées entre 0 et 1) :
 
-```json
-{
-  "images": [{ "id": 1, "file_name": "car_0001.jpg", "width": 1280, "height": 720 }],
-  "annotations": [{ "id": 1, "image_id": 1, "category_id": 1, "bbox": [120, 240, 260, 90] }],
-  "categories": [{ "id": 1, "name": "license_plate" }]
-}
 ```
-
-> Torchvision attend les boîtes au format `[x_min, y_min, x_max, y_max]` : la conversion est faite dans `ml/detection/dataset.py`.
+class_id center_x center_y width height
+```
 
 **Étape 3 — Découpage du dataset :**
 
@@ -239,7 +221,7 @@ Format COCO (boîtes en pixels, `[x, y, largeur, hauteur]`) :
 **Trois premières tâches de l'équipe :**
 
 1. Inspecter le dataset complet et comprendre sa structure.
-2. Déterminer si les images ont des **annotations de bounding boxes** et des **transcriptions de plaques**.
+2. Déterminer si les images ont des **annotations de bounding boxes** et des **transcriptions de plaques** (nécessaires pour fabriquer les étiquettes de caractères du SVM).
 3. Construire le notebook d'exploration avec statistiques et visualisations.
 
 ---
@@ -249,6 +231,7 @@ Format COCO (boîtes en pixels, `[x, y, largeur, hauteur]`) :
 - Labeling final et contrôle qualité des annotations.
 - Augmentation (luminosité, flou, rotation, bruit, perspective…).
 - Création des splits `train / val / test` sans fuite de données.
+- Construction du **dataset de caractères** (un crop par caractère + son étiquette) pour le SVM.
 - Versionnement des données et des splits.
 
 ---
@@ -257,51 +240,36 @@ Format COCO (boîtes en pixels, `[x, y, largeur, hauteur]`) :
 
 #### Model A — Détection de plaque
 
-**A1 — Baseline classique (OpenCV, sans entraînement)**
-
-| Étape | Opération |
-|---|---|
-| 1 | Conversion en niveaux de gris |
-| 2 | Filtre bilatéral (réduction du bruit en gardant les contours) |
-| 3 | Détection de contours (Canny / Sobel) |
-| 4 | Opérations morphologiques (fermeture) |
-| 5 | Extraction des contours et filtrage par **ratio largeur/hauteur** et aire |
-
-Rôle : établir un **point de comparaison**. Elle est rapide à construire, mais fragile (nuit, flou, angle, fond chargé).
-
-**A2 — Détecteur deep learning (modèle principal)**
-
 | Élément | Choix |
 |---|---|
-| Architecture | Faster R-CNN MobileNetV3-Large FPN (torchvision) |
+| Architecture | YOLO11 |
 | Framework | PyTorch |
 | Entrée | Image complète du véhicule |
 | Sortie | Bounding box |
-| Entraînement | Transfer learning (poids pré-entraînés COCO) |
+| Entraînement | Transfer learning |
 | Métriques | mAP, Precision, Recall |
 
-Sortie attendue (commune aux deux détecteurs) :
+Sortie attendue :
 
 ```json
 { "class": "license_plate", "confidence": 0.96, "bbox": [120, 240, 380, 330] }
 ```
 
-**Pistes d'évolution (optionnelles)**
+#### Model B — Reconnaissance des caractères (segmentation + HOG + SVM)
 
-| Piste | Intérêt |
-|---|---|
-| SSDlite (torchvision) | Plus léger et plus rapide, un peu moins précis |
-| RT-DETR | Détecteur à transformers, licence Apache 2.0 |
-| U-Net (segmentation) + `cv2.minAreaRect` | Donne les 4 coins de la plaque, donc une rectification de perspective quasi gratuite |
+La lecture de la plaque se fait en trois étapes, sans OCR deep learning :
 
-#### Model B — Reconnaissance des caractères
+| Étape | Outil | Rôle |
+|---|---|---|
+| 1. Segmentation | OpenCV (seuillage adaptatif, contours, filtrage par taille et position) | Isoler chaque caractère de la plaque rectifiée |
+| 2. Features | HOG (OpenCV ou scikit-image), caractère redimensionné (ex. 32×32) | Transformer chaque caractère en vecteur numérique |
+| 3. Classification | SVM (scikit-learn), noyau RBF, `C` et `gamma` choisis par validation croisée | Prédire la classe du caractère (chiffres + lettres présentes sur les plaques marocaines) |
 
-| Solution | Rôle |
-|---|---|
-| PaddleOCR | Baseline OCR |
-| CRNN + CTC | Modèle de reconnaissance personnalisé |
+Le texte de la plaque est reconstitué en ordonnant les caractères selon leur position ; le `Validator` vérifie ensuite que le résultat respecte le format d'une plaque marocaine. La confiance de la plaque est dérivée des probabilités du SVM (`SVC(probability=True)`) : on retient la **plus faible** confiance parmi les caractères.
 
-> Pour entraîner un OCR personnalisé, il faut des **images de plaques recadrées + leur transcription exacte**. Un dataset contenant seulement des images complètes de voitures ne fournit pas ces transcriptions.
+> **Données nécessaires :** des crops de caractères individuels avec leur étiquette. Si le dataset ne fournit que la transcription de la plaque, on segmente automatiquement, on aligne les caractères avec la transcription quand le nombre de segments est exact, et on vérifie à la main les autres cas.
+
+> **Limite assumée :** HOG + SVM dépend fortement de la qualité de la segmentation (caractères collés, plaque floue, de nuit, sale). Si le nombre de caractères est incohérent, le système retourne `not_recognized` plutôt que de deviner. PaddleOCR peut être gardé comme **baseline de comparaison** (optionnel).
 
 Sortie attendue :
 
@@ -317,34 +285,21 @@ Chaque modèle est évalué **indépendamment**, puis **ensemble**.
 
 | Cible | Métriques |
 |---|---|
-| Baseline OpenCV | Taux de détection, IoU moyen |
-| Faster R-CNN | mAP@50, mAP@50-95, Precision, Recall |
-| OCR | Character Accuracy, Exact Match Accuracy |
+| YOLO | mAP@50, mAP@50-95 |
+| Segmentation | Taux de plaques correctement segmentées (nombre de caractères exact) |
+| SVM | Character Accuracy, Exact Match Accuracy, matrice de confusion |
 | Pipeline complet | End-to-end accuracy |
 | Système | Latence, FPS |
-
-> La comparaison **baseline OpenCV vs Faster R-CNN** sur le même jeu de test fait partie des livrables.
 
 ---
 
 ### Phase 4 — Computer Vision Pipeline
 
-C'est le moteur central qui connecte les modèles. Squelette de l'architecture :
+C'est le moteur central qui connecte les modèles. Squelette de la classe principale :
 
 ```python
-from abc import ABC, abstractmethod
-
-
-class Detector(ABC):
-    """Interface commune : OpenCV classique, Faster R-CNN, etc."""
-
-    @abstractmethod
-    def detect(self, image) -> list:
-        """Retourne une liste de Plate (bbox + confidence)."""
-
-
 class ALPRPipeline:
-    def __init__(self, detector: Detector, recognizer):
+    def __init__(self, detector, recognizer):
         self.detector = detector
         self.recognizer = recognizer
 
@@ -360,6 +315,25 @@ class ALPRPipeline:
                 "confidence": text.confidence,
             })
         return results
+
+
+class SVMRecognizer:
+    def __init__(self, segmenter, extractor, svm):
+        self.segmenter = segmenter   # OpenCV : plaque -> liste d'images de caractères
+        self.extractor = extractor   # HOG : image de caractère -> vecteur
+        self.svm = svm               # scikit-learn SVC(probability=True)
+
+    def recognize(self, plate_crop):
+        chars = self.segmenter.segment(plate_crop)
+        if not chars:
+            return Result(text="", confidence=0.0)
+        X = [self.extractor(c) for c in chars]
+        probas = self.svm.predict_proba(X)
+        labels = self.svm.classes_[probas.argmax(axis=1)]
+        return Result(
+            text="".join(labels),
+            confidence=float(probas.max(axis=1).min()),
+        )
 ```
 
 > Ceci est un **squelette d'architecture** : l'extraction, la rectification, la validation et la gestion d'erreurs sont à implémenter séparément.
@@ -391,13 +365,13 @@ Docker, Docker Compose, Nginx, monitoring. Voir [section 11](#11--déploiement).
 | Couche | Technologie |
 |---|---|
 | Langage principal | Python |
-| Deep Learning | PyTorch + torchvision |
-| Détection de plaque | Faster R-CNN MobileNetV3 (principal), OpenCV classique (baseline) |
+| Deep Learning (détection) | PyTorch |
+| Détection de plaque | YOLO11 |
 | Traitement d'image | OpenCV |
-| OCR | PaddleOCR (baseline), CRNN + CTC (custom) |
-| Métriques de détection | pycocotools / torchmetrics (mAP) |
+| Segmentation & features | OpenCV, scikit-image (HOG) |
+| Reconnaissance des caractères | SVM (scikit-learn), PaddleOCR en baseline de comparaison (optionnel) |
 | Suivi d'expériences | MLflow |
-| Annotation | CVAT (export COCO) |
+| Annotation | CVAT |
 | Backend | FastAPI |
 | File de tâches | Celery + Redis |
 | Base de données | PostgreSQL |
@@ -405,7 +379,9 @@ Docker, Docker Compose, Nginx, monitoring. Voir [section 11](#11--déploiement).
 | Frontend | React.js + Material UI ou Tailwind CSS |
 | Déploiement | Docker, Docker Compose, Nginx |
 
-**Matériel de référence :** GPU laptop RTX 5050 (8 Go VRAM) — suffisant pour fine-tuner Faster R-CNN MobileNetV3 et des architectures OCR légères. Commencer avec des résolutions et batch sizes modérés (par exemple batch de 4 à 8), puis optimiser selon la VRAM disponible.
+**Matériel de référence :** GPU laptop RTX 5050 (8 Go VRAM) — suffisant pour entraîner les petits modèles YOLO. Le SVM s'entraîne sur CPU, en quelques minutes. Commencer avec des résolutions et batch sizes modérés, puis optimiser selon la VRAM disponible.
+
+> **Licence :** Ultralytics YOLO est distribué sous licence AGPL-3.0 (une licence entreprise payante existe). À vérifier avant toute utilisation commerciale.
 
 ---
 
@@ -519,7 +495,7 @@ Application React avec **cinq pages** :
 | Niveau | Ce qu'on vérifie |
 |---|---|
 | **Unitaires** | Fonctions Python individuelles |
-| **Modèles** | Performance du détecteur (OpenCV et Faster R-CNN) et de l'OCR |
+| **Modèles** | Performance de YOLO, de la segmentation et du SVM |
 | **Intégration** | Pipeline de détection complet |
 | **API / UI** | Fonctionnement de l'application |
 
@@ -531,8 +507,9 @@ Application React avec **cinq pages** :
 - [ ] Plaque floue
 - [ ] Image de nuit
 - [ ] Plaque partiellement masquée
-- [ ] OCR incapable de lire la plaque → retourne `not_recognized` / `low_confidence`
-- [ ] Les deux détecteurs respectent la même interface `Detector` (test de contrat)
+- [ ] Plaque inclinée ou en perspective (rectification)
+- [ ] Segmentation incohérente (nombre de caractères inattendu) → retourne `not_recognized`
+- [ ] SVM peu sûr de ses prédictions → retourne `low_confidence`
 
 ---
 
@@ -559,10 +536,10 @@ Pour la première version, un environnement Docker **local** suffit. Un déploie
 | Période | Travail | Livrable |
 |---|---|---|
 | Semaine 1 | Exploration du dataset | Rapport sur le dataset |
-| Semaine 2 | Annotation et préparation | Dataset COCO |
-| Semaine 3 | Baseline OpenCV + préparation du fine-tuning | Détecteur classique + métriques de référence |
-| Semaine 4 | Entraînement Faster R-CNN | Modèle de détection |
-| Semaines 5–6 | Développement OCR | Modèle de reconnaissance |
+| Semaine 2 | Annotation et préparation | Dataset YOLO |
+| Semaines 3–4 | Entraînement YOLO | Modèle de détection |
+| Semaine 5 | Segmentation des caractères + dataset de caractères | Segmenteur OpenCV |
+| Semaine 6 | Features HOG + entraînement du SVM | Modèle de reconnaissance |
 | Semaine 7 | Intégration | Pipeline ALPR complet |
 | Semaine 8 | Développement FastAPI | API REST fonctionnelle |
 | Semaine 9 | PostgreSQL et stockage | Données persistantes |
@@ -621,7 +598,6 @@ Exemples : `feat(pipeline): add plate extractor`, `fix(api): handle empty image`
 - Aucun secret (mots de passe, clés) dans le dépôt : tout passe par `.env`.
 - Les expériences ML sont tracées dans **MLflow**.
 - Le code de `src/pipeline` ne dépend jamais de `backend/` ni de `frontend/`.
-- Tout nouveau détecteur doit implémenter l'interface `Detector`.
 
 **Répartition des rôles (à compléter)**
 
@@ -629,7 +605,7 @@ Exemples : `feat(pipeline): add plate extractor`, `fix(api): handle empty image`
 |---|---|
 | Data & annotation | _à définir_ |
 | Modèle de détection | _à définir_ |
-| Modèle OCR | _à définir_ |
+| Segmentation & SVM | _à définir_ |
 | Backend & base de données | _à définir_ |
 | Frontend | _à définir_ |
 | DevOps & déploiement | _à définir_ |
@@ -650,10 +626,10 @@ Les plaques d'immatriculation et les images de véhicules peuvent constituer des
 ## 16. ✅ Suivi d'avancement
 
 - [ ] **Phase 1** — Exploration et rapport du dataset
-- [ ] **Phase 2** — Annotation (COCO), augmentation, splits
-- [ ] **Phase 3** — Baseline de détection OpenCV
-- [ ] **Phase 3** — Modèle de détection (Faster R-CNN MobileNetV3)
-- [ ] **Phase 3** — Modèle de reconnaissance (PaddleOCR baseline + CRNN/CTC)
+- [ ] **Phase 2** — Annotation, augmentation, splits
+- [ ] **Phase 3** — Modèle de détection (YOLO11)
+- [ ] **Phase 3** — Segmentation des caractères (OpenCV)
+- [ ] **Phase 3** — Modèle de reconnaissance (HOG + SVM)
 - [ ] **Phase 4** — Pipeline ALPR intégré
 - [ ] **Phase 5** — Backend FastAPI + PostgreSQL + MinIO
 - [ ] **Phase 5** — Traitement vidéo asynchrone (Celery + Redis)
@@ -664,3 +640,4 @@ Les plaques d'immatriculation et les images de véhicules peuvent constituer des
 ---
 
 <p align="center"><i>M-ALPR — de la donnée à l'application, étape par étape.</i></p>
+
