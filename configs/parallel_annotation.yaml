@@ -1,0 +1,52 @@
+preparation:
+  workers: 4
+  max_plates_per_job: 64
+  output_root: data/review/parallel_train_v1
+  task_name: M-ALPR train OCR - lots paralleles v1
+cvat:
+  image_quality: 100
+  sorting_method: lexicographical
+  pending_state: unannotated
+  approved_state: human_checked
+  review_states:
+  - unannotated
+  - assistant_pending
+  - human_checked
+  - uncertain
+integration:
+  lock_file: data/review/parallel_train_v1/coordinator.lock
+  annotation_csv: data/review/plate_transcriptions.csv
+  boxes_csv: data/review/manual_character_boxes.csv
+  character_manifest: data/processed/characters/manifest.csv
+  protected_calibration_files:
+  - data/review/expansion_v1/calibration_annotations.json
+  # Crops réparés d'une plaque train déjà présente dans la tâche 5 : une seule version importable.
+  versioned_crop_sources:
+  - data/review/parallel_train_v1/repaired_crops_v1
+  - data/review/parallel_train_v1/perspective_crops_v1
+  protected_quarantine_files:
+  - data/review/parallel_train_v1/recovery_v1/quarantine_preserved.json
+  - data/review/parallel_train_v1/template_recovery/quarantine_preserved.json
+  - data/review/parallel_train_v1/letter_recovery/quarantine_preserved.json
+  - data/review/parallel_train_v1/continued_recovery/quarantine_preserved.json
+  - data/review/parallel_train_v1/source_recovery_v1/quarantine_preserved.json
+  - data/review/parallel_train_v1/source_manual_v1/quarantine_preserved.json
+  - data/review/parallel_train_v1/source_geometry_manual_v1/quarantine_preserved.json
+  - data/review/parallel_train_v1/batch01_v2/quarantine_preserved.json
+  - data/review/parallel_train_v1/batch02_v2/quarantine_preserved.json
+  - data/review/parallel_train_v1/batch03_v2/quarantine_preserved.json
+  - data/review/parallel_train_v1/batch04_v2/quarantine_preserved.json
+  - data/review/parallel_train_v1/batch05_v2/quarantine_preserved.json
+  - data/review/parallel_train_v1/batch06_v2/quarantine_preserved.json
+  - data/review/parallel_train_v1/batch07_v2/quarantine_preserved.json
+  - data/review/parallel_train_v1/batch08_v2/quarantine_preserved.json
+  - data/review/parallel_train_v1/batch09_v2/quarantine_preserved.json
+  - data/review/parallel_train_v1/batch10_v2/quarantine_preserved.json
+  - data/review/parallel_train_v1/batch11_v2/quarantine_preserved.json
+  - data/review/parallel_train_v1/batch12_v2/quarantine_preserved.json
+  - data/review/parallel_train_v1/repaired_crops_v1/quarantine_preserved.json
+  - data/review/parallel_train_v1/batch13_v2/quarantine_preserved.json
+  - data/review/parallel_train_v1/batch14_v2/quarantine_preserved.json
+  - data/review/parallel_train_v1/perspective_crops_v1/quarantine_preserved.json
+  - data/review/parallel_train_v1/batch15_v2/quarantine_preserved.json
+  - data/review/parallel_train_v1/human_review_v1/quarantine_preserved.json

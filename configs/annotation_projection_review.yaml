@@ -1,0 +1,24 @@
+numeric_band_margin: 0.12
+max_component_width_height: 1.8
+column_ink_height_fraction: 0.06
+merge_gap_height_fraction: 0.025
+min_run_height_fraction: 0.55
+max_run_width_height: 1.25
+min_run_area_height_squared: 0.035
+letter_min_area_height_squared: 0.006
+letter_edge_margin_height_fraction: 0.04
+max_baseline_rmse: 0.24
+max_angle_degrees: 45
+edge_margin_width_fraction: 0.02
+separator_min_aspect: 4.0
+max_run_height_fraction: 1.5
+max_numeric_height_cv: 0.3
+max_letter_width_plate_fraction: 0.14
+letter_min_height_by_code:
+  a: 0.4
+  b: 0.13
+  j: 0.25
+  d: 0.2
+  h: 0.3
+  waw: 0.3
+  w: 0.3

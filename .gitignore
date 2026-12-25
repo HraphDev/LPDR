@@ -1,0 +1,46 @@
+# Données et modèles (volumineux, non versionnés)
+/data/*
+!/data/README.md
+!/data/SOURCES.md
+/models/detection/
+/models/recognition/
+/models/segmentation/
+/models/easyocr/
+/models/ocr/
+/mlruns/
+/mlartifacts/
+/notebooks/mlruns/
+/notebooks/mlartifacts/
+/runs/
+
+# Environnement et secrets
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+.pytest_cache/
+.venv/
+.ruff_cache/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Celery
+celerybeat-schedule*
+
+# IDE
+.idea/
+.vscode/
+
+# Claude (session data)
+.claude/
+CLAUDE_HANDOFF.md
+
+# OS
+.DS_Store
+
+# Frontend
+/frontend/node_modules/
+/frontend/dist/

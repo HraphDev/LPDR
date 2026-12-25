@@ -1,0 +1,10 @@
+# Rectification d'assistance à l'annotation, sans modification de l'inférence.
+min_plate_area: 0.12
+max_plate_area: 1.0
+min_plate_aspect: 2.0
+max_plate_aspect: 15.0
+min_rectangularity: 0.55
+epsilon: 0.02
+warp_height: 96
+max_warp_width: 1600
+max_quads: 3

@@ -1,0 +1,38 @@
+# Seuils de propositions, jamais des garanties de vérité OCR.
+feature_max_side: 640
+workers: 4
+ratio_test: 0.70
+min_matches: 12
+min_inliers: 10
+min_inlier_ratio: 0.70
+ransac_threshold: 2.0
+max_reprojection_rmse: 1.8
+min_reference_span_ratio: 0.60
+min_ncc_scale: 0.97
+min_ncc_registration: 0.90
+min_visible_fraction: 0.85
+min_transform_area_ratio: 0.08
+max_transform_area_ratio: 12.0
+max_adjacent_iou: 0.35
+min_box_dimension: 2
+max_output_overflow: 1.5
+seed: 42
+regions:
+  min_image_aspect: 2.2
+  min_bar_height_ratio: 0.55
+  max_bar_width_height_ratio: 0.16
+  min_bar_x_ratio: 0.18
+  max_bar_x_ratio: 0.94
+  min_letter_gap_ratio: 0.04
+  max_letter_gap_ratio: 0.30
+  min_digit_height_ratio: 0.28
+  max_digit_height_ratio: 0.90
+  min_digit_width_ratio: 0.003
+  max_digit_width_ratio: 0.22
+  min_letter_height_ratio: 0.08
+  max_letter_width_ratio: 0.90
+  boundary_margin: 1
+  adaptive_block_size: 31
+  adaptive_c: 7
+  min_mask_agreement_iou: 0.75
+  max_text_angle: 15

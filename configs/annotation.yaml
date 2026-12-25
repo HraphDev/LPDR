@@ -1,0 +1,15 @@
+cvat:
+  task_name: M-ALPR train OCR review v1
+  image_quality: 100
+  sorting_method: lexicographical
+  rare_class_codes: [j, w, waw, h, d]
+  pending_review_state: assistant_pending
+  approved_review_state: human_checked
+  uncertain_review_state: uncertain
+  poll_seconds: 2
+  timeout_seconds: 300
+calibration:
+  folds: 3
+  seeds: [42, 43, 44, 45, 46, 47, 48, 49, 50]
+  method: sigmoid
+  ensemble: false

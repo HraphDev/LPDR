@@ -1,0 +1,16 @@
+selection:
+  seed: malpr-expansion-v1
+  train_large: 40
+  train_dark: 12
+  calibration_plates: 32
+segmentation:
+  detached_marks:
+    enabled: true
+    max_mark_height_ratio: 0.18
+    max_vertical_gap_ratio: 0.18
+    min_horizontal_overlap: 0.5
+  comparison_variants:
+  - baseline
+  - detached_marks
+  smaller_height_ratio: 0.15
+  minimum_match_iou: 0.5

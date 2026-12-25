@@ -1,0 +1,47 @@
+version: 2
+validation_status: approved_by_team_expansion_2_to_5_digits
+scope: Plaque civile courante à une ligne ; plaque à deux lignes lue après remise sur une ligne (série | lettre | province), décision d'équipe du 2026-12-22.
+canonical_text_order: spatial_left_to_right
+canonical_example: 27483أ49
+unsupported_scope:
+- anciennes plaques
+- plaques à plus de deux lignes
+- plaques avec le code MA intégré (modèle 2026) sur deux lignes ; sur une ligne, MA est ignoré et le reste lu (essai du 2026-12-22, une seule photo réelle)
+- marqueurs WW et M
+formats:
+- name: civilian_current_v2
+  description: 2 à 5 chiffres, une lettre autorisée, puis 1 ou 2 chiffres de province;
+    extension approuvée par l’équipe ; lettre ط (T) ajoutée le 2026-12-21.
+  pattern: ^[0-9]{2,5}(?:a|b|j|d|h|waw|w|t)[0-9]{1,2}$
+  min_characters: 4
+  max_characters: 8
+  line_count: 1
+  output_order: spatial
+  validated: true
+  structure:
+    serial_length_range:
+    - 2
+    - 5
+    province_length_range:
+    - 1
+    - 2
+    digit_codes:
+    - '0'
+    - '1'
+    - '2'
+    - '3'
+    - '4'
+    - '5'
+    - '6'
+    - '7'
+    - '8'
+    - '9'
+    letter_codes:
+    - a
+    - b
+    - j
+    - d
+    - h
+    - waw
+    - w
+    - t

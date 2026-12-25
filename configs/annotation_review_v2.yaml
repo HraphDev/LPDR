@@ -1,0 +1,6 @@
+# Marges réservées aux propositions d'annotation de cette reprise.
+letter_marks:
+  vertical_digit_height_fraction: 0.22
+  horizontal_digit_height_fraction: 0.12
+  minimum_margin_px: 1
+numeric_band_margin_fraction: 0.08

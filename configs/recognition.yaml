@@ -1,0 +1,276 @@
+# Configuration de l'application : SVM v1 + note de boîte (lecteur principal) et ensemble de 5 CRNN v2 par vote
+# (second lecteur) ; plaque acceptée seulement si les deux lecteurs donnent la même lecture. Copie de
+# configs/recognition_dual_v4_frozen.yaml, activée le 2026-12-22 à la demande du relecteur. Expérimental, non certifié.
+# Retour à SVM + note de boîte seul : configs/recognition_boxscore_frozen.yaml ; v1 seul : configs/recognition_lattice_frozen.yaml.
+crop:
+  margin_ratio: 0.05
+rectification:
+  enabled: true
+  min_contour_area_ratio: 0.2
+  approximation_epsilon_ratio: 0.02
+  canny_low_threshold: 40
+  canny_high_threshold: 120
+enhancement:
+  clahe:
+    enabled: true
+    clip_limit: 2.0
+    tile_grid_size:
+    - 8
+    - 8
+  denoise:
+    enabled: true
+    strength: 3
+    template_window_size: 7
+    search_window_size: 21
+segmentation:
+  min_input_height: 0
+  separator_min_candidates: 9
+  separator_min_remaining: 7
+  separator_position_range:
+  - 0.45
+  - 0.8
+  separator_aspect_ratio: 5.0
+  separator_height_factor: 1.06
+  adaptive_block_size: 31
+  adaptive_block_height_ratio: 0.0
+  adaptive_c: 7
+  min_character_height_ratio: 0.25
+  max_character_height_ratio: 0.95
+  min_character_width_ratio: 0.02
+  max_character_width_ratio: 0.2
+  min_character_area_ratio: 0.0003
+  line_center_tolerance_ratio: 0.12
+  single_line_min_aspect_ratio: 2.0
+  detached_marks:
+    enabled: false
+  candidates:
+    adaptive_block_height_ratios:
+    - 0.35
+    - 0.6
+    - 1.0
+    adaptive_offsets:
+    - 3
+    - 7
+    - 12
+    frame_line_kernel_width_ratio: 0.2
+    min_component_area: 6
+    max_component_height_ratio: 0.98
+    max_union_neighbours: 11
+    max_union_gap_pixels: 3
+    split_min_height_ratio: 0.3
+    split_min_width_to_height: 0.55
+    split_max_parts: 3
+    candidate_height_ratio_range:
+    - 0.1
+    - 1.0
+    candidate_max_width_ratio: 0.3
+    candidate_max_height_to_width: 8
+    candidate_max_width_to_height: 2.5
+    dedupe_iou: 0.8
+    max_candidates: 1500
+features:
+  normalization:
+    enabled: false
+    margin_ratio: 0.125
+    background_threshold: 127
+  image_size:
+  - 32
+  - 32
+  hog:
+    orientations: 9
+    pixels_per_cell:
+    - 8
+    - 8
+    cells_per_block:
+    - 2
+    - 2
+    block_norm: L2-Hys
+    transform_sqrt: true
+svm:
+  kernel: rbf
+  probability: true
+  c_grid:
+  - 0.1
+  - 1.0
+  - 10.0
+  - 100.0
+  gamma_grid:
+  - scale
+  - 0.001
+  - 0.01
+  - 0.1
+  cv_folds: 5
+  scoring: balanced_accuracy
+  random_state: 42
+  n_jobs: 2
+  class_weight: balanced
+  provisional_cv_max_samples_per_class: 100
+  selected:
+    C: 3.0
+    gamma: 0.01
+mlflow:
+  tracking_uri: mlruns/mlflow.db
+  experiment_name: malpr-hog-svm-recognition
+confidence_calibration:
+  target_exact_match_precision: 0.95
+  minimum_validation_plates: 15
+  minimum_accepted_plates: 5
+  selection_rule: max_coverage_with_wilson_lower_bound_at_least_target
+recognition:
+  min_character_confidence: 0.38
+  invalid_format_status: not_recognized
+  decoding: lattice
+  confidence: min_probability_and_unexplained
+class_mapping_status: approved_for_v1
+lattice:
+  max_overlap_ratio: 0.25
+  max_gap_height_ratio: 0.9
+  letter_gap_height_ratio: 2.0
+  digit_height_ratio_range:
+  - 0.75
+  - 1.33
+  center_tolerance_ratio: 0.2
+  max_digit_height_spread: 1.5
+  min_candidate_probability: 0.05
+  character_bonus: 3.0
+  unexplained_max_horizontal_overlap: 0.15
+  unexplained_min_relative_height: 0.8
+lattice_training:
+  positive_iou: 0.8
+  negative_max_iou: 0.45
+  random_negatives_per_plate: 15
+  hard_negative_plates: 350
+  hard_negatives_per_plate: 20
+  hard_negative_max_reject_probability: 0.6
+  cv_folds: 5
+  random_state: 42
+artifact:
+  weights_path: models/recognition/svm_lattice_experimental.joblib
+  status: experimental_assistant_annotations
+  production_validated: false
+  test_evaluated: false
+  human_verified_training: false
+  weights_sha256: e441c82e24684a68bd8f90ddcf6bb148d5b2e826f536ae6427d59929b076c158
+  formats_sha256: b56e3fd7208d4c2c7150316551ef401466ffeba6bb7059fb31e2ce6ab79dcfde
+  training_manifest_sha256: 5759ae51566fd3ff5c334f616d89264814a4a0667a40007503a411bc95d5227e
+  threshold_source: train_out_of_fold_group_cv_notebook_178
+  validation_examined_before_freeze: true
+  oof_exact: 0.6717
+  oof_coverage: 0.5835
+  oof_precision: 0.992
+  oof_wilson_lower: 0.9813
+  acceptance_source: train_out_of_fold_group_cv_notebook_185
+  oof_rule: R3_agree_crnn_threshold
+  supersedes: configs/recognition_dual_v2_frozen.yaml
+  supersedes_sha256: 1c00129b177961e7d244ef727e6a0a42f502b275dde613fd5e00252a68302fdd
+  validation_note: val et calibration lus une fois avec la configuration 186 (moyenne
+    défectueuse) ; correction de méthode validée sur train seulement
+  derived_from: configs/recognition_dual_v3_frozen.yaml
+  derived_from_sha256: a0119182dcfbb31e442bb1ffe2f52cbf77ec0293cc37c7e3eec93061bffc0e86
+  acceptance_rule_note: R3 accord seul, règle déclarée au notebook 182 ; choisie après
+    lecture de val (notebook 189) par le relecteur, sans paramètre réglé
+lattice_selection:
+  character_bonus_grid:
+  - 0.0
+  - 1.0
+  - 1.5
+  - 2.0
+  - 2.5
+  - 3.0
+  confidence_modes:
+  - min_probability
+  - min_probability_and_unexplained
+  - min_character_odds
+box_scorer:
+  enabled: true
+  weights_path: models/segmentation/box_scorer_v1.pt
+  weights_sha256: 051de8c0c1b887a454af584c1f55394b8c78b447345a88fa6c0c15c3f8a52553
+  power: 2.0
+  plate_height: 32
+  window_width: 96
+  channels:
+  - 32
+  - 64
+  - 96
+  decision: PyTorch pour la segmentation seulement, approuvé par l’équipe le 2026-12-21
+second_reader:
+  enabled: true
+  kind: crnn_ensemble
+  weights_path: models/ocr/crnn_v2_fold0_8917933fcd6b.pt
+  weights_sha256: 3eb7661877811e4382b94e54a8b30ea233a657f78a47e881b6f579e51a6e7590
+  ensemble:
+  - path: models/ocr/crnn_v2_fold1_8917933fcd6b.pt
+    sha256: 6b1eb4fcb06b1c5ce42c7a14d53c9b7862358496e127a50ab0e6aca844cf7374
+  - path: models/ocr/crnn_v2_fold2_8917933fcd6b.pt
+    sha256: 41fac2a2b4dc2375e97953271db2a1925b052fc3c76864dffd691cbd4026192d
+  - path: models/ocr/crnn_v2_fold3_8917933fcd6b.pt
+    sha256: a42d0e23c5fa74482abf1c9c0cf3cc0fa2436a9c1fd3318b8c5090caca178889
+  - path: models/ocr/crnn_v2_fold4_8917933fcd6b.pt
+    sha256: 451aeb731415f8ac1b1c938e255b3347575ed676cef033e12a9f709e9c4c68c9
+  vocabulary:
+  - '0'
+  - '1'
+  - '2'
+  - '3'
+  - '4'
+  - '5'
+  - '6'
+  - '7'
+  - '8'
+  - '9'
+  - a
+  - b
+  - j
+  - d
+  - h
+  - waw
+  - w
+  - t
+  height: 32
+  width: 224
+  epochs: 100
+  batch_size: 32
+  learning_rate: 0.001
+  channels:
+  - 64
+  - 128
+  - 256
+  - 256
+  hidden: 128
+  width_downsample: 2
+  rule: agree
+  decision: CRNN second lecteur approuvé par l’équipe le 2026-12-21 ; ensemble des
+    5 modèles de pli (notebook 185), règle R2 ; vote majoritaire (≥ 3 sur 5) au lieu
+    de la moyenne des probabilités (notebook 188) ; règle « accord seul » (R3) choisie
+    par le relecteur le 2026-12-22 pour la précision
+  ensemble_method: vote
+  ensemble_min_votes: 3
+two_line:
+  # Décision d'équipe du 2026-12-22 : deuxième essai seulement pour une plaque non lue. Si elle
+  # ressemble à une plaque à deux lignes, elle est coupée à la barre du milieu et recollée en
+  # [ligne du bas | ligne du haut], puis relue ; gardée seulement si les deux lecteurs sont d'accord.
+  # Les recadrages ont une marge : le rapport largeur/hauteur seul ne suffit pas (notebook 194).
+  enabled: true
+  max_aspect_ratio: 2.5
+  separator_band: [0.35, 0.65]
+  min_separator_darkness: 0.6
+  inner_margin: 0.1
+  min_row_fraction: 0.25
+third_reader:
+  # Décision de l'utilisateur du 2026-12-22 : modèle pré-entraîné consulté seulement pour une plaque refusée.
+  # Il ne peut que confirmer, partie par partie, la lecture du SVM ou du CRNN (notebook 195).
+  # Pour le couper : enabled: false.
+  enabled: true
+  kind: nuqta
+  source: huggingface.co/SalahALHaismawi/Nuqta-Arabic-OCR-0.8B
+  license: Apache-2.0
+  model_dir: models/ocr/nuqta
+  weights_sha256: 5a1b7aa447e4e972ad2d0e3c88cb856706b21d4ef0be0ca972cff0c756e1061b
+  max_new_tokens: 48
+  rule: confirm_by_field
+ma_plate:
+  # Essai du 2026-12-22 (notebook 197) : plaque 2026 avec « MA » à gauche, seulement si elle est refusée et si
+  # le troisième lecteur lit « MA ». Coupe à la barre, « MA » ignoré, le reste relu. Une seule photo réelle testée.
+  enabled: true
+  bar_band: [0.12, 0.30]
+  min_bar_darkness: 0.65

@@ -1,0 +1,10 @@
+# Propositions géométriques train à inspecter visuellement.
+top_quantile: 0.20
+bottom_quantile: 0.80
+outer_margin: 0.15
+valley_search_fraction: 0.20
+vertical_margin: 0.10
+component_min_area: 0.015
+component_min_height: 0.15
+digit_min_height: 0.55
+digit_max_ratio: 1.10

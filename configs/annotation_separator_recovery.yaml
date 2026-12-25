@@ -1,0 +1,24 @@
+adaptive_block_size: 31
+adaptive_c: 7
+clahe_clip: 2.0
+clahe_grid:
+- 8
+- 8
+min_height: 0.08
+max_height: 0.98
+max_width: 0.24
+min_area: 2
+separator_x_min: 0.35
+separator_x_max: 0.95
+separator_aspect: 1.5
+separator_gap_min: 0.025
+mark_horizontal: 0.15
+mark_vertical: 0.4
+digit_height_fractions:
+- 0.35
+- 0.5
+- 0.65
+digit_max_ratio: 1.25
+baseline_rmse: 0.2
+max_angle: 45
+edge_margin: 0.005
