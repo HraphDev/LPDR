@@ -1,0 +1,6 @@
+# Outil de tracé assisté : aucun label ni statut n'est validé automatiquement.
+adaptive_block_size: 31
+adaptive_c: 7
+min_component_area: 1
+max_component_area_fraction: 0.55
+max_component_width_fraction: 0.85

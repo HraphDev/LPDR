@@ -1,0 +1,6 @@
+{
+  "repository": "https://github.com/cvat-ai/cvat",
+  "version": "v2.86.0",
+  "commit": "ee5330af56ee8441f7067577688112250239a0a9",
+  "compose": "Installation minimale adaptée depuis la composition officielle; aucune fonction d’annotation automatique utilisée."
+}

@@ -1,0 +1,60 @@
+version: 1
+validated: true
+validation_scope: "Convention approuvée par l'équipe pour la V1 civile courante."
+# 2026-12-21 : majuscules latines A, B, J, D, H ajoutées comme alias de saisie des classes existantes (aucune nouvelle classe).
+classes:
+  - code: "0"
+    display: "0"
+    aliases: []
+  - code: "1"
+    display: "1"
+    aliases: []
+  - code: "2"
+    display: "2"
+    aliases: []
+  - code: "3"
+    display: "3"
+    aliases: []
+  - code: "4"
+    display: "4"
+    aliases: []
+  - code: "5"
+    display: "5"
+    aliases: []
+  - code: "6"
+    display: "6"
+    aliases: []
+  - code: "7"
+    display: "7"
+    aliases: []
+  - code: "8"
+    display: "8"
+    aliases: []
+  - code: "9"
+    display: "9"
+    aliases: []
+  - code: a
+    display: "أ"
+    aliases: [a, A]
+  - code: b
+    display: "ب"
+    aliases: [b, B]
+  - code: j
+    display: "ج"
+    aliases: [j, J]
+  - code: d
+    display: "د"
+    aliases: [d, D]
+  - code: h
+    display: "ه"
+    aliases: [h, H]
+  - code: waw
+    display: "و"
+    aliases: [waw]
+  - code: w
+    display: "W"
+    aliases: [w, W]
+  # Ajout approuvé par l'équipe le 2026-12-21 : une seule classe pour ط et sa forme latine T.
+  - code: t
+    display: "ط"
+    aliases: [t, T]

@@ -1,0 +1,50 @@
+{
+  "cvat_db": {
+    "image": "postgres:15-alpine",
+    "digests": [
+      "postgres@sha256:9b8a3e9df409af98166c2faa940273f65a7a09fe4d5639c12027106aaaf3f8c1"
+    ]
+  },
+  "cvat_redis_inmem": {
+    "image": "redis:7.2.17-alpine",
+    "digests": [
+      "redis@sha256:2f66de68111e64c3927859f158f8e666066dae2b97d9f82770a6f37a5aa1c335"
+    ]
+  },
+  "cvat_redis_ondisk": {
+    "image": "apache/kvrocks:2.15.0",
+    "digests": [
+      "apache/kvrocks@sha256:0192707bd335ad546d8ec7826b1553b674fff27d6cea4195e22c0f1adbdbea40"
+    ]
+  },
+  "cvat_server": {
+    "image": "cvat/server:v2.86.0",
+    "digests": [
+      "cvat/server@sha256:6878b609d275fd213425a7d46cd37d3bc99d5facf0e137fdde898f54e2927b15"
+    ]
+  },
+  "cvat_worker": {
+    "image": "cvat/server:v2.86.0",
+    "digests": [
+      "cvat/server@sha256:6878b609d275fd213425a7d46cd37d3bc99d5facf0e137fdde898f54e2927b15"
+    ]
+  },
+  "cvat_opa": {
+    "image": "openpolicyagent/opa:1.12.2",
+    "digests": [
+      "openpolicyagent/opa@sha256:b1400dba9c2356292d8229cbceddcd95158c7d2a8e1f53947ae3bd8e70478b61"
+    ]
+  },
+  "cvat_ui": {
+    "image": "cvat/ui:v2.86.0",
+    "digests": [
+      "cvat/ui@sha256:8a6329081cf2e2908fdaa6f1808ddc70c200994c4dc176f96db4a9910a4391e1"
+    ]
+  },
+  "gateway": {
+    "image": "nginx:alpine",
+    "digests": [
+      "nginx@sha256:25a0ee122bb000ec1286aa01f6dd34c8e01fb1a2c730e723398c513093cdc2c8"
+    ]
+  }
+}

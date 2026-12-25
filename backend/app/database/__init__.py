@@ -1,0 +1,1 @@
+"""Connexion SQLAlchemy du backend."""

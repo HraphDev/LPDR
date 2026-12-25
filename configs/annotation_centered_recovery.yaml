@@ -1,0 +1,12 @@
+# Assistance à l'annotation train, sans effet sur l'inférence.
+window_gap_fraction: 0.28
+window_height_fraction: 0.45
+vertical_height_fraction: 1.2
+baseline_margin: 0.12
+body_min_height: 0.30
+body_max_width: 0.60
+body_max_gap_deviation: 0.18
+min_area: 1
+mark_max_height: 0.40
+mark_horizontal: 0.20
+mark_vertical: 0.45

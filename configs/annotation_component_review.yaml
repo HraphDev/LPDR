@@ -1,0 +1,16 @@
+# Comparaison de segmenteurs existants pour proposer des annotations train.
+segmentation_configs:
+- configs/recognition_line_candidate_base.yaml
+- configs/recognition_deskew_candidate_base.yaml
+- configs/recognition_recovery_candidate_base.yaml
+- configs/recognition_refined_candidate_base.yaml
+- configs/recognition_group_candidate.yaml
+- configs/recognition.yaml
+min_numeric_relative_height: 0.6
+max_numeric_relative_height: 1.5
+min_letter_gap_fraction: 0.28
+max_letter_gap_fraction: 0.72
+max_numeric_height_cv: 0.28
+max_baseline_rmse: 0.22
+max_angle_degrees: 45
+max_adjacent_iou: 0.4

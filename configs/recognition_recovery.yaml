@@ -1,0 +1,74 @@
+synthetic:
+  font_size: 72
+  canvas_size: 128
+  rotations:
+  - -3
+  - 0
+  - 3
+  width_factors:
+  - 0.7
+  - 1.0
+  sample_weight: 0.2
+projection:
+  enabled: true
+  block_height_ratio: 0.45
+  row_smoothing_ratio: 0.08
+  row_activation_ratio: 0.35
+  band_margin_ratio: 0.08
+  max_foreground_ratio: 0.6
+  min_component_height_ratio: 0.45
+  max_component_height_ratio: 1.0
+  min_component_width_ratio: 0.008
+  max_component_width_ratio: 0.22
+  min_component_area_ratio: 0.001
+  separator_aspect_ratio: 8.0
+  min_line_characters: 4
+  max_line_characters: 8
+training:
+  c_grid:
+  - 1.0
+  - 10.0
+  - 100.0
+  gamma_grid:
+  - scale
+  - 0.01
+  - 0.1
+  folds: 3
+  seed: 42
+refinement:
+  enabled: true
+  min_contour_area_ratio: 0.05
+  approximation_epsilon_ratio: 0.02
+  canny_low_threshold: 40
+  canny_high_threshold: 120
+  min_aspect_ratio: 2.0
+  max_aspect_ratio: 12.0
+deskew:
+  enabled: true
+  votes_width_ratio: 0.15
+  min_line_width_ratio: 0.35
+  max_gap_width_ratio: 0.03
+  minimum_consensus: 0.6
+  minimum_angle: 1.0
+  maximum_angle: 40.0
+  angle_tolerance: 5.0
+line_grouping:
+  enabled: true
+  min_height_ratio: 0.08
+  max_height_ratio: 0.95
+  min_width_ratio: 0.005
+  max_width_ratio: 0.2
+  max_candidates: 80
+  minimum_pair_width_ratio: 0.2
+  maximum_angle: 40.0
+  baseline_tolerance: 0.25
+  min_relative_height: 0.35
+  max_relative_height: 1.8
+  min_characters: 4
+  max_characters: 8
+  max_raw_characters: 12
+  separator_aspect_ratio: 8.0
+  mark_height_fraction: 0.3
+  mark_gap_fraction: 0.25
+  mark_overlap: 0.3
+  minimum_mark_area: 2.0

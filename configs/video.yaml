@@ -1,0 +1,7 @@
+tracking:
+  iou_threshold: 0.30
+  max_missed_frames: 2
+
+vote:
+  method: confidence_weighted_frequency
+  tie_break: highest_individual_confidence

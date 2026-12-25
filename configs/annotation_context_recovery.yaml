@@ -1,0 +1,15 @@
+# Recalage sur la capture entière, limité aux groupes train.
+max_image_side: 640
+sift_features: 700
+flann_trees: 4
+flann_checks: 64
+retrieval_neighbors: 3
+max_reference_candidates: 16
+min_reference_votes: 5
+min_context_inliers: 15
+min_context_inlier_ratio: 0.65
+min_crop_origin_ncc: 0.94
+min_crop_overlap: 0.75
+max_crop_origin_offset_px: 4
+
+recrop_margin: 0.15

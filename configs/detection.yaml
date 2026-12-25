@@ -1,0 +1,34 @@
+# Configuration de base pour un Mac Apple Silicon avec accélération MPS.
+# Ajuster batch uniquement après un essai sur la mémoire unifiée disponible.
+model: models/detection/pretrained/yolo11n.pt
+device: mps
+imgsz: 640
+epochs: 20
+batch: 4
+workers: 2
+seed: 42
+deterministic: true
+
+# Même taille d'entrée et même letterbox pour entraînement, validation et inférence.
+preprocessing:
+  method: letterbox
+  imgsz: 640
+
+prediction:
+  conf: 0.10
+  min_aspect_ratio: 1.5
+  iou: 0.45
+
+# Photo prise de très près (2026-12-22, notebook 198) : si une boîte occupe une grande part de la
+# largeur, la photo est entourée d'une marge grise (couleur du letterbox) et détectée une 2e fois.
+# Gardé seulement si la plaque est lue ; une plaque déjà lue n'est relue que si la nouvelle boîte est au
+# moins min_width_gain fois plus large (chiffre coupé au bord). Aucun entraînement.
+close_up:
+  enabled: true
+  min_width_ratio: 0.4
+  margin_ratio: 0.5
+  min_width_gain: 1.15
+
+mlflow:
+  tracking_uri: mlruns/mlflow.db
+  experiment_name: malpr-yolo11-detection

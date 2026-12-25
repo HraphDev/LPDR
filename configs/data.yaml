@@ -1,0 +1,25 @@
+# Paramètres de préparation de phase 1. Toutes les décisions restent traçables
+# dans data/processed/ et les médias bruts ne sont jamais écrasés.
+deduplication:
+  method: phash
+  hamming_threshold: 4
+  keep_one_representative: true
+
+splits:
+  train: 0.70
+  val: 0.15
+  test: 0.15
+  seed: 42
+
+detection:
+  class_id: 0
+  class_name: license_plate
+  image_extensions:
+    - .jpg
+    - .jpeg
+    - .png
+    - .webp
+
+recognition:
+  transcription_status: À VÉRIFIER
+  character_labels_available: false

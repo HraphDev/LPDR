@@ -1,0 +1,5 @@
+# Marges de propositions d'annotation, à confirmer visuellement avant publication.
+letter_marks:
+  vertical_digit_height_fraction: 0.22
+  horizontal_digit_height_fraction: 0.04
+  minimum_margin_px: 1

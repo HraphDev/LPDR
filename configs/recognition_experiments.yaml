@@ -1,0 +1,30 @@
+segmentation:
+  block_sizes:
+  - 31
+  - 21
+  - 41
+  count_weight: 0.5
+  boxes_weight: 0.5
+  minimum_match_iou: 0.5
+  adaptive_height_ratios:
+  - 0.0
+  - 0.5
+  - 0.75
+features:
+  margin_ratio: 0.125
+  background_threshold: 127
+augmentation:
+  rotation_degrees:
+  - -3.0
+  - 3.0
+variants:
+- baseline
+- centered
+- centered_augmented
+selection:
+  cv_folds: 5
+  seed: 42
+  primary_metric: cv_plate_exact_match
+  secondary_metric: cv_balanced_accuracy
+reporting:
+  confidence_level: 0.95
